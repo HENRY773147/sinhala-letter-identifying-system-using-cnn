@@ -1,0 +1,9 @@
+# For deployment on Streamlit Community Cloud, uncomment the next line so the small CPU-only PyTorch is installed:
+# --extra-index-url https://download.pytorch.org/whl/cpu
+torch
+numpy
+pandas
+pillow
+scikit-learn
+matplotlib
+streamlit>=1.40
