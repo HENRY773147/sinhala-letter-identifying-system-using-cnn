@@ -7,9 +7,11 @@ a baseline for comparison, hyper-parameter tuning, a voting ensemble and a Strea
 ```
 python -m venv venv
 venv\Scripts\activate            # Linux/Mac: source venv/bin/activate
-pip install torch --index-url https://download.pytorch.org/whl/cpu     # optional: smaller CPU-only PyTorch
-pip install -r requirements.txt
+python -m pip install torch --index-url https://download.pytorch.org/whl/cpu     # optional: smaller CPU-only PyTorch
+python -m pip install -r requirements.txt
 ```
+
+Run these commands from the project directory after activating `venv`. Using `python -m pip` makes pip run through the active Python interpreter, avoiding a `pip.exe` launcher that may still reference an old location if the virtual environment was moved. If the environment itself was moved, recreate it in this directory before installing dependencies.
 
 ## 2. Data
 Download the *Sinhala Handwritten Character Image Dataset* from Kaggle (check its licence and cite it), unzip it and put the folder here:
