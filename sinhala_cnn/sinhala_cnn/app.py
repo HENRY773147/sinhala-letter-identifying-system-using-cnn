@@ -13,9 +13,34 @@ from imaging import GLYPHS, load_test_data, preprocess_image
 # Streamlit Cloud runs from the repository root, so move to this file's folder
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
 SAMPLE = "data/test_upload.zip"
-st.set_page_config(page_title="Sinhala Handwriting Recognition", page_icon="අ", layout="wide")
-st.title("Sinhala Handwritten Letter Recognition")
-st.caption("A CNN ensemble trained on the Sinhala Handwritten Character Image Dataset (children's handwriting, 18 letters).")
+st.set_page_config(page_title="Sinhala Letter Studio", page_icon="✦", layout="wide")
+st.markdown("""
+<style>
+:root { --ink:#172033; --muted:#667085; --purple:#6d5dfc; --teal:#11b7a3; --line:#e8eaf2; }
+.stApp { background:radial-gradient(circle at 8% 0%,#f0edff 0,#f8f9fd 34%,#f8f9fd 100%); color:var(--ink); }
+.block-container { max-width:1240px; padding-top:2.2rem; padding-bottom:3rem; }
+h1,h2,h3 { color:var(--ink); letter-spacing:-.03em; }
+h1 { font-size:2.65rem !important; margin-bottom:.25rem !important; }
+[data-testid="stCaptionContainer"] { color:var(--muted); }
+[data-testid="stTabs"] [role="tablist"] { gap:.35rem; border-bottom:1px solid var(--line); }
+[data-testid="stTabs"] button { color:var(--muted); font-weight:600; padding:.75rem 1rem; }
+[data-testid="stTabs"] button[aria-selected="true"] { color:var(--purple); }
+[data-testid="stFileUploader"] { background:rgba(255,255,255,.74); border:1px dashed #b9b5f5; border-radius:18px; padding:.35rem; }
+[data-testid="stMetric"] { background:#fff; border:1px solid var(--line); border-radius:16px; padding:1rem 1.1rem; box-shadow:0 8px 24px rgba(45,52,86,.05); }
+[data-testid="stMetricLabel"] { color:var(--muted); } [data-testid="stMetricValue"] { color:var(--ink); }
+.hero { background:linear-gradient(120deg,#25204d 0%,#4f43a7 54%,#11b7a3 130%); border-radius:26px; padding:2.1rem 2.3rem; margin-bottom:1.5rem; color:#fff; box-shadow:0 18px 42px rgba(68,57,145,.22); }
+.hero h1 { color:#fff; margin:0 !important; } .hero p { color:rgba(255,255,255,.8); margin:.45rem 0 0; font-size:1.05rem; }
+.eyebrow { color:#b9f6ed; text-transform:uppercase; letter-spacing:.16em; font-size:.72rem; font-weight:800; }
+.section-note { color:var(--muted); margin:-.5rem 0 1.2rem; }
+.prediction-card { background:linear-gradient(145deg,#fff,#f4f2ff); border:1px solid #e2defe; border-radius:22px; padding:1.2rem 1.5rem; text-align:center; box-shadow:0 12px 32px rgba(76,65,166,.10); }
+.prediction-glyph { color:var(--purple); font-size:6rem; line-height:1; font-weight:700; }
+.prediction-label { color:var(--muted); font-size:.82rem; text-transform:uppercase; letter-spacing:.11em; }
+.stButton > button, .stDownloadButton > button { border-radius:10px; font-weight:700; }
+div[data-testid="stExpander"] { border:1px solid var(--line); border-radius:14px; background:rgba(255,255,255,.65); }
+</style>
+<div class="hero"><div class="eyebrow">AI-powered handwriting lab</div><h1>Sinhala Letter Studio</h1><p>Recognise handwritten Sinhala letters with a five-model CNN ensemble.</p></div>
+""", unsafe_allow_html=True)
+st.caption("Trained on the Sinhala Handwritten Character Image Dataset · 18 supported letters")
 
 if not os.path.exists("models/meta.json"):
     st.error("No trained models found. Run `python prepare_data.py` and `python train.py` first.")
@@ -45,7 +70,8 @@ tab_one, tab_test, tab_model, tab_about = st.tabs(["Recognise a letter", "Test-s
 
 # ------------------------------------------------------------ one image
 with tab_one:
-    st.write("Upload a photo of **one** handwritten letter (dark pencil or pen on light paper, letter filling most of the picture).")
+    st.markdown("### Recognise a letter")
+    st.markdown('<p class="section-note">Upload one handwritten letter, or use your camera. Dark ink on light paper works best.</p>', unsafe_allow_html=True)
     left, right = st.columns([1, 1.3], gap="large")
     with left:
         up = st.file_uploader("Image of a handwritten letter", type=["png", "jpg", "jpeg"])
@@ -64,23 +90,24 @@ with tab_one:
                 c1.image(img, caption="Your image", width=240)
                 c2.image(Image.fromarray(arr).resize((192, 192), Image.NEAREST), caption="What the model sees (64x64)")
             with right:
-                st.subheader("Prediction")
-                st.markdown(f"<div style='font-size:96px;line-height:1.1'>{GLYPHS.get(top, '')}</div>", unsafe_allow_html=True)
+                st.subheader("Your prediction")
+                st.markdown(f"<div class='prediction-card'><div class='prediction-label'>Most likely letter</div><div class='prediction-glyph'>{GLYPHS.get(top, '')}</div></div>", unsafe_allow_html=True)
                 st.metric(f"Letter: {top}", f"{probs[order[0]]:.1%} confidence")
                 if probs[order[0]] < 0.5:
                     st.warning("The model is not sure. Try a clearer photo of a single letter. It only knows these 18 letters.")
-                st.write("Top 3 guesses")
+                st.markdown("#### Top 3 guesses")
                 st.bar_chart(pd.Series({label(classes[i]): float(probs[i]) for i in order}), horizontal=True)
         except Exception as e:
             st.error(f"Could not process the image: {e}")
     else:
         with right:
-            st.info("Upload or capture an image to see the prediction.")
+            st.markdown('<div class="prediction-card"><div class="prediction-label">Ready when you are</div><div class="prediction-glyph">අ</div><p>Upload or capture an image to see the prediction.</p></div>', unsafe_allow_html=True)
     st.caption("The model recognises only: " + ", ".join(label(c) for c in classes) + ".")
 
 # ------------------------------------------------------------ test set
 with tab_test:
-    st.write("Upload a test file (ZIP of images with `labels.csv`, or an NPZ file), run the model and inspect the results.")
+    st.markdown("### Test-set evaluation")
+    st.markdown('<p class="section-note">Run the ensemble against a ZIP of images with <code>labels.csv</code>, or an NPZ file.</p>', unsafe_allow_html=True)
     a, b = st.columns([2, 1])
     test_file = a.file_uploader("Test data", type=["zip", "npz"], key="test")
     if os.path.exists(SAMPLE):
@@ -142,6 +169,8 @@ with tab_test:
 
 # ------------------------------------------------------------ model results
 with tab_model:
+    st.markdown("### Model results")
+    st.markdown('<p class="section-note">Explore the ensemble’s benchmark results and training diagnostics.</p>', unsafe_allow_html=True)
     s = meta["split"]
     st.write(f"Stratified split: {s['train']} training, {s['val']} validation, {s['test']} test images. "
              "The test images were used only once, at the end.")
@@ -165,6 +194,7 @@ with tab_model:
 
 # ------------------------------------------------------------ about
 with tab_about:
+    st.markdown("### About this project")
     st.markdown("""
 **Data.** Sinhala Handwritten Character Image Dataset (Kaggle), 1,866 photos of 18 letters written by primary-school students.
 Please cite the dataset and check its licence on the Kaggle page.
