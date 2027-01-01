@@ -10,7 +10,8 @@ from PIL import Image
 
 from evaluate import evaluate, load_models, predict_proba
 from imaging import GLYPHS, load_test_data, preprocess_image
-
+# Streamlit Cloud runs from the repository root, so move to this file's folder
+os.chdir(os.path.dirname(os.path.abspath(__file__)))
 SAMPLE = "data/test_upload.zip"
 st.set_page_config(page_title="Sinhala Handwriting Recognition", page_icon="අ", layout="wide")
 st.title("Sinhala Handwritten Letter Recognition")
